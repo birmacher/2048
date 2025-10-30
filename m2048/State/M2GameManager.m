@@ -41,6 +41,9 @@ BOOL iterate(NSInteger value, BOOL countUp, NSInteger upper, NSInteger lower) {
   
   /** The points earned by the user in the current round. */
   NSInteger _pendingScore;
+
+  /** True if a tile has moved this round. */
+  BOOL _hasMoved;
   
   /** The grid on which everything happens. */
   M2Grid *_grid;
@@ -89,6 +92,8 @@ BOOL iterate(NSInteger value, BOOL countUp, NSInteger upper, NSInteger lower) {
 {
   __block M2Tile *tile = nil;
   
+  _hasMoved = NO;
+
   // Remember that the coordinate system of SpriteKit is the reverse of that of UIKit.
   BOOL reverse = direction == M2DirectionUp || direction == M2DirectionRight;
   NSInteger unit = reverse ? 1 : -1;
@@ -130,7 +135,7 @@ BOOL iterate(NSInteger value, BOOL countUp, NSInteger upper, NSInteger lower) {
         // The current tile is movable.
         if (target != position.x) {
           [tile moveToCell:[_grid cellAtPosition:M2PositionMake(target, position.y)]];
-          _pendingScore++;
+          _hasMoved = YES;
         }
       }
     } reverseOrder:reverse];
@@ -170,14 +175,14 @@ BOOL iterate(NSInteger value, BOOL countUp, NSInteger upper, NSInteger lower) {
         // The current tile is movable.
         if (target != position.y) {
           [tile moveToCell:[_grid cellAtPosition:M2PositionMake(position.x, target)]];
-          _pendingScore++;
+          _hasMoved = YES;
         }
       }
     } reverseOrder:reverse];
   }
   
   // Cannot move to the given direction. Abort.
-  if (!_pendingScore) return;
+  if (!_pendingScore && !_hasMoved) return;
   
   // Commit tile movements.
   [_grid forEach:^(M2Position position) {
