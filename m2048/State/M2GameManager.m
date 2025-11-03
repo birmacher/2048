@@ -130,7 +130,6 @@ BOOL iterate(NSInteger value, BOOL countUp, NSInteger upper, NSInteger lower) {
         // The current tile is movable.
         if (target != position.x) {
           [tile moveToCell:[_grid cellAtPosition:M2PositionMake(target, position.y)]];
-          _pendingScore++;
         }
       }
     } reverseOrder:reverse];
@@ -170,7 +169,6 @@ BOOL iterate(NSInteger value, BOOL countUp, NSInteger upper, NSInteger lower) {
         // The current tile is movable.
         if (target != position.y) {
           [tile moveToCell:[_grid cellAtPosition:M2PositionMake(position.x, target)]];
-          _pendingScore++;
         }
       }
     } reverseOrder:reverse];
